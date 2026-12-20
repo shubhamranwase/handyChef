@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: handychef-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HF_MODEL
+        value: Qwen/Qwen2.5-72B-Instruct
+      - key: HF_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

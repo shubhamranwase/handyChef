@@ -1,0 +1,36 @@
+@theme {
+  /* Warm Yellow & Cream Theme */
+  --color-brand-bg: #fffae9;
+  --color-brand-surface: #ffffff;
+  --color-brand-card: #fff2c5;
+  --color-brand-border: #e6dcc3;
+  --color-brand-primary: #ffbe46;
+  --color-brand-primary-hover: #f0ac30;
+
+  /* Complementary Cobalt / Indigo (~219deg opposite yellow) */
+  --color-complement: #1e3a6e;
+  --color-complement-hover: #152b52;
+  --color-complement-soft: #e9effb;
+  --color-complement-border: #c5d4f0;
+  --color-complement-text: #162b50;
+
+  /* Typography */
+  --color-ink: #182235;
+  --color-ink-muted: #52607a;
+  --font-sans: "Inter", sans-serif;
+
+  /* Status */
+  --color-status-danger-bg: #ffe4e4;
+  --color-status-danger-text: #c62828;
+  --color-status-danger-hover: #ffcaca;
+  --color-status-danger-border: #f5b8b8;
+  --color-status-ok-bg: #e7f6ec;
+  --color-status-ok-text: #1b6e39;
+
+  /* Radii & Shadows */
+  --radius-card: 2rem;
+  --radius-control: 1.35rem;
+  --shadow-soft: 2px 2px 5px rgba(24, 34, 53, 0.04);
+  --shadow-card: 5px 5px 14px rgba(24, 34, 53, 0.06);
+  --shadow-popover: 0 12px 28px rgba(24, 34, 53, 0.14);
+}
