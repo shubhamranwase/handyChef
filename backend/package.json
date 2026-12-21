@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Express API proxy for handyChef powered by Hugging Face Inference",
+  "description": "Express API proxy for handyChef powered by Google Gemini",
   "main": "server.js",
   "scripts": {
     "dev": "node --watch server.js",
@@ -13,10 +13,16 @@
     "node": ">=18.17.0"
   },
   "dependencies": {
-    "@huggingface/inference": "^4.13.15",
+    "@google/genai": "^3.12.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "express-rate-limit": "^7.5.0"
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "nodemailer": "^10.6.10"
   }
 }

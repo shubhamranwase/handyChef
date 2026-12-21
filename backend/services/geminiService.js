@@ -1,4 +1,4 @@
-import { InferenceClient } from "@huggingface/inference";
+import { GoogleGenAI } from "@google/genai";
 import { env } from "../config/env.js";
 import {
   buildDishesMessages,
@@ -8,37 +8,37 @@ import {
 } from "../utils/prompts.js";
 
 function getClient() {
-  if (!env.hfApiKey) {
-    const err = new Error("HF_API_KEY is not configured on the server.");
+  if (!env.geminiApiKey) {
+    const err = new Error("GEMINI_API_KEY is not configured.");
     err.statusCode = 500;
     err.publicMessage =
-      "Server API key is missing. Set HF_API_KEY in backend/.env.";
+      "Server API key is missing. Set GEMINI_API_KEY in backend/.env.";
     throw err;
   }
-  return new InferenceClient(env.hfApiKey);
+  return new GoogleGenAI({ apiKey: env.geminiApiKey });
 }
 
-function mapInferenceError(err) {
-  const status = err?.httpResponse?.status;
-  if (status === 401 || status === 403) {
+function splitMessages(messages) {
+  const systemInstruction =
+    messages.find((m) => m.role === "system")?.content || "";
+  const contents = messages.find((m) => m.role === "user")?.content || "";
+  return { systemInstruction, contents };
+}
+
+function mapGeminiError(err) {
+  const status = err?.status || err?.statusCode;
+  if (status === 400 || status === 401 || status === 403) {
     const mapped = new Error(err.message);
     mapped.statusCode = 502;
     mapped.publicMessage =
-      "Hugging Face rejected the server API key. Check HF_API_KEY in backend/.env.";
-    return mapped;
-  }
-  if (status === 402) {
-    const mapped = new Error(err.message);
-    mapped.statusCode = 402;
-    mapped.publicMessage =
-      "Hugging Face inference credits are exhausted. Add credits or switch to another provider.";
+      "Gemini rejected the server API key. Check GEMINI_API_KEY in backend/.env.";
     return mapped;
   }
   if (status === 429) {
     const mapped = new Error(err.message);
     mapped.statusCode = 429;
     mapped.publicMessage =
-      "Rate limit reached on the model provider. Wait a moment and try again.";
+      "Gemini rate limit reached. Wait a moment and try again.";
     return mapped;
   }
   return err;
@@ -76,33 +76,36 @@ function parseDishesJson(rawText) {
   }));
 }
 
-async function completeMessages(messages, { maxTokens = 600, temperature, signal } = {}) {
-  const client = getClient();
+async function generateText(messages, { config = {} } = {}) {
+  const ai = getClient();
+  const { systemInstruction, contents } = splitMessages(messages);
   try {
-    const response = await client.chatCompletion(
-      {
-        model: env.hfModel,
-        messages,
-        max_tokens: maxTokens,
-        ...(temperature !== undefined ? { temperature } : {}),
+    const response = await ai.models.generateContent({
+      model: env.geminiModel,
+      contents,
+      config: {
+        systemInstruction,
+        ...config,
       },
-      { signal }
-    );
-    return response?.choices?.[0]?.message?.content?.trim() || "";
+    });
+    return response?.text?.trim() || "";
   } catch (err) {
-    throw mapInferenceError(err);
+    throw mapGeminiError(err);
   }
 }
 
 export async function suggestDishes(payload, { signal } = {}) {
-  const content = await completeMessages(buildDishesMessages(payload), {
-    maxTokens: 600,
-    temperature: 0.5,
-    signal,
+  const content = await generateText(buildDishesMessages(payload), {
+    config: {
+      responseMimeType: "application/json",
+      temperature: 0.5,
+      maxOutputTokens: 700,
+      abortSignal: signal,
+    },
   });
 
   if (!content) {
-    const err = new Error("Empty dish suggestions from Hugging Face.");
+    const err = new Error("Empty dish suggestions from Gemini.");
     err.statusCode = 502;
     err.publicMessage = "Could not generate dish ideas. Please try again.";
     throw err;
@@ -120,13 +123,15 @@ export async function suggestDishes(payload, { signal } = {}) {
 }
 
 export async function generateRecipeMarkdown(payload, { signal } = {}) {
-  const content = await completeMessages(buildRecipeMessages(payload), {
-    maxTokens: 1100,
-    signal,
+  const content = await generateText(buildRecipeMessages(payload), {
+    config: {
+      maxOutputTokens: 1400,
+      abortSignal: signal,
+    },
   });
 
   if (!content) {
-    const err = new Error("Empty completion returned by Hugging Face.");
+    const err = new Error("Empty completion returned by Gemini.");
     err.statusCode = 502;
     err.publicMessage = "Model returned an empty recipe. Please try again.";
     throw err;
@@ -136,33 +141,38 @@ export async function generateRecipeMarkdown(payload, { signal } = {}) {
 }
 
 export async function* streamRecipeMarkdown(payload, { signal } = {}) {
-  const client = getClient();
+  const ai = getClient();
+  const { systemInstruction, contents } = splitMessages(
+    buildRecipeMessages(payload)
+  );
   try {
-    const stream = client.chatCompletionStream(
-      {
-        model: env.hfModel,
-        messages: buildRecipeMessages(payload),
-        max_tokens: 1100,
+    const stream = await ai.models.generateContentStream({
+      model: env.geminiModel,
+      contents,
+      config: {
+        systemInstruction,
+        maxOutputTokens: 1400,
+        abortSignal: signal,
       },
-      { signal }
-    );
+    });
 
     for await (const chunk of stream) {
-      const token = chunk?.choices?.[0]?.delta?.content;
-      if (token) {
-        yield token;
+      if (chunk?.text) {
+        yield chunk.text;
       }
     }
   } catch (err) {
-    throw mapInferenceError(err);
+    throw mapGeminiError(err);
   }
 }
 
 export async function suggestSwap(payload, { signal } = {}) {
-  const content = await completeMessages(buildSwapMessages(payload), {
-    maxTokens: 180,
-    temperature: 0.4,
-    signal,
+  const content = await generateText(buildSwapMessages(payload), {
+    config: {
+      temperature: 0.4,
+      maxOutputTokens: 200,
+      abortSignal: signal,
+    },
   });
 
   if (!content) {
@@ -176,10 +186,12 @@ export async function suggestSwap(payload, { signal } = {}) {
 }
 
 export async function suggestPairings(payload, { signal } = {}) {
-  const content = await completeMessages(buildPairingMessages(payload), {
-    maxTokens: 250,
-    temperature: 0.5,
-    signal,
+  const content = await generateText(buildPairingMessages(payload), {
+    config: {
+      temperature: 0.5,
+      maxOutputTokens: 250,
+      abortSignal: signal,
+    },
   });
 
   if (!content) {

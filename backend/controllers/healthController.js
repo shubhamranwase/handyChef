@@ -4,8 +4,8 @@ export function getHealthStatus(req, res) {
   res.json({
     status: "ok",
     service: "handyChef API",
-    model: env.hfModel,
-    configured: Boolean(env.hfApiKey),
+    model: env.geminiModel,
+    configured: Boolean(env.geminiApiKey),
     timestamp: new Date().toISOString(),
   });
 }

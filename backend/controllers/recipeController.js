@@ -4,7 +4,7 @@ import {
   suggestDishes,
   suggestPairings,
   suggestSwap,
-} from "../services/huggingface.service.js";
+} from "../services/gemini.service.js";
 
 function cleanStringList(value, limit = 30) {
   if (!Array.isArray(value)) return [];
