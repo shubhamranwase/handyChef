@@ -1,3 +1,4 @@
+import { env } from "./config/env.js";
 import crypto from "crypto";
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,7 +31,7 @@ export const generateOtp = () => String(crypto.randomInt(100000, 1000000));
 // Store HMAC-SHA256 hash of OTP in DB so raw OTPs aren't exposed if the DB is read
 export const hashOtp = (otp) =>
     crypto
-        .createHmac("sha256", otpSecret)
+        .createHmac("sha256", env.otpSecret)
         .update(String(otp).trim())
         .digest("hex");
 

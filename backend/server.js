@@ -1,10 +1,25 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import helmet from "helmet"
+import connectToDb from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { apiRateLimiter } from "./middleware/rateLimiter.js";
-import healthRoutes from "./routes/health.routes.js";
-import recipeRoutes from "./routes/recipe.routes.js";
+import authRoutes from "../routes/authRoutes"
+import cookbookRoutes from "../routes/cookbookRoutes.js"
+import healthRoutes from "./routes/healthRoutes.js";
+import recipeRoutes from "./routes/recipeRoutes.js";
+import userRoutes from "./routes/userRoutes.js"
+import { connect } from "http2";
+
+const requireEnv = ["mongodbURI", "jwtAccessKey", "jwtRefreshKey", "otpSecret"];
+for (const key of requiredEnv) {
+  if (!env[key]) {
+    console.error(`Missing required env config: ${key}`);
+    process.exit(1);
+  }
+}
 
 const app = express();
 
@@ -25,6 +40,8 @@ function isOriginAllowed(origin) {
   return false;
 }
 
+app.use(helmet());
+app.use(cookieParser());
 app.use(
   cors({
     origin(origin, callback) {
@@ -36,8 +53,9 @@ app.use(
       corsErr.publicMessage = "Origin not allowed by CORS policy.";
       return callback(corsErr);
     },
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type"],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-Width"],
   })
 );
 
@@ -51,13 +69,17 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/cookbook", cookbookRoutes);
 app.use("/api/recipe", apiRateLimiter, recipeRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(env.port, () => {
-  console.log(
-    `handyChef backend listening on http://localhost:${env.port} (${env.nodeEnv})`
-  );
-});
+connectToDb().then(() => {
+  app.listen(env.port, () => {
+    console.log(`handyChef backend listening on http://localhost:${env.port} (${env.nodeEnv})`);
+  });
+})
+

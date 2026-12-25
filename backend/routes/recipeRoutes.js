@@ -5,7 +5,7 @@ import {
   getIngredientSwap,
   getPairingIdeas,
   streamRecipe,
-} from "../controllers/recipe.controller.js";
+} from "../controllers/recipeController.js";
 
 const router = Router();
 

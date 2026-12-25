@@ -4,7 +4,7 @@ import {
   suggestDishes,
   suggestPairings,
   suggestSwap,
-} from "../services/gemini.service.js";
+} from "../services/geminiService.js";
 
 function cleanStringList(value, limit = 30) {
   if (!Array.isArray(value)) return [];
@@ -41,12 +41,12 @@ function parseRecipeBody(body) {
   const selectedDish =
     body.selectedDish && typeof body.selectedDish.title === "string"
       ? {
-          title: body.selectedDish.title.trim().slice(0, 120),
-          summary:
-            typeof body.selectedDish.summary === "string"
-              ? body.selectedDish.summary.trim().slice(0, 240)
-              : "",
-        }
+        title: body.selectedDish.title.trim().slice(0, 120),
+        summary:
+          typeof body.selectedDish.summary === "string"
+            ? body.selectedDish.summary.trim().slice(0, 240)
+            : "",
+      }
       : null;
 
   const remixInstruction =

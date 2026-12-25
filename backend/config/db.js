@@ -1,7 +1,8 @@
+import { env } from "./env";
 import mongoose from "mongoose";
 const connectToDb = async () => {
     try {
-        await mongoose.connect(mongodbURI);
+        await mongoose.connect(env.mongodbURI);
         console.log("MongoDB connected successfully");
 
     } catch (error) {
