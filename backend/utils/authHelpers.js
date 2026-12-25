@@ -1,4 +1,4 @@
-import { env } from "./config/env.js";
+import { env } from "../config/env.js";
 import crypto from "crypto";
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,7 +43,7 @@ export const escapeHtml = (str = "") =>
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-// Whitelist public user fields returned to the client—update here when adding new User schema fields
+// Public user fields returned to the client. Update here when adding new User fields
 export const serializeUser = (user) => ({
     name: user.name,
     email: user.email,

@@ -1,3 +1,4 @@
+import { env } from "../config/env.js"
 import userModel from "../models/User.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -205,7 +206,7 @@ export const refreshAccessToken = async (req, res) => {
     }
 
     try {
-        const decoded = jwt.verify(token, jwtRefreshKey, {
+        const decoded = jwt.verify(token, env.jwtRefreshKey, {
             algorithms: ["HS256"],
         });
 
@@ -252,7 +253,7 @@ export const Logout = async (req, res) => {
     });
 };
 
-// Email-only OTP flow (no SMS provider is wired; extend with Twilio/SNS if phone verification is needed)
+// Email-only OTP flow
 export const sendVerifyOtp = async (req, res) => {
     try {
         const user = await userModel.findById(req.userId);

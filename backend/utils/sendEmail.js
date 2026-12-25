@@ -1,9 +1,3 @@
-/**
- * Sends transactional emails via Nodemailer.
- * In development, missing SMTP vars log the email/OTP to stdout so buyers can test without setup.
- * In production (NODE_ENV=production), missing SMTP credentials intentionally throw an error.
- */
-
 import { transporter } from "../config/nodemailer.js";
 
 const isSmtpConfigured = () =>

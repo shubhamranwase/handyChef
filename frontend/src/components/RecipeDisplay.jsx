@@ -13,7 +13,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useWakeLock } from "../hooks/useWakeLock.js";
-import { fetchIngredientSwap, fetchPairingIdeas } from "../services/api.js";
+import { fetchIngredientSwap, fetchPairingIdeas } from "../services/apiService.js";
 import {
   formatClock,
   parseRecipeMarkdown,
@@ -221,11 +221,10 @@ export default function RecipeDisplay({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  isSaved
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSaved
                     ? "border-complement bg-complement text-brand-surface"
                     : "border-complement-border bg-brand-surface text-complement-text hover:border-complement hover:bg-complement-soft"
-                }`}
+                  }`}
                 onClick={() => onToggleSave(parsed.title || "Saved Recipe")}
               >
                 {isSaved ? (
@@ -239,11 +238,10 @@ export default function RecipeDisplay({
               {wakeLock.supported && (
                 <button
                   type="button"
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    wakeLock.active
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${wakeLock.active
                       ? "border-complement bg-complement text-brand-surface"
                       : "border-complement-border bg-brand-surface text-complement-text hover:border-complement hover:bg-complement-soft"
-                  }`}
+                    }`}
                   onClick={wakeLock.toggle}
                   aria-pressed={wakeLock.active}
                 >
@@ -283,11 +281,10 @@ export default function RecipeDisplay({
                   <button
                     key={factor}
                     type="button"
-                    className={`cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors ${
-                      scale === factor
+                    className={`cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors ${scale === factor
                         ? "bg-complement text-brand-surface"
                         : "bg-transparent text-complement-text hover:bg-brand-surface"
-                    }`}
+                      }`}
                     onClick={() => setScale(factor)}
                     aria-pressed={scale === factor}
                   >
@@ -354,9 +351,8 @@ export default function RecipeDisplay({
                   return (
                     <li
                       key={ing.id}
-                      className={`rounded-control border border-brand-border px-4 py-2.5 transition-colors ${
-                        checked ? "bg-brand-bg" : "bg-brand-surface"
-                      }`}
+                      className={`rounded-control border border-brand-border px-4 py-2.5 transition-colors ${checked ? "bg-brand-bg" : "bg-brand-surface"
+                        }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2.5">
                         <label className="flex flex-1 cursor-pointer items-start gap-2.5 text-[0.96rem] leading-normal">
@@ -424,9 +420,8 @@ export default function RecipeDisplay({
                   return (
                     <li
                       key={step.id}
-                      className={`rounded-control border border-brand-border p-4 transition-colors ${
-                        checked ? "bg-brand-bg" : "bg-brand-surface"
-                      }`}
+                      className={`rounded-control border border-brand-border p-4 transition-colors ${checked ? "bg-brand-bg" : "bg-brand-surface"
+                        }`}
                     >
                       <label className="flex flex-1 cursor-pointer items-start gap-2.5 text-[0.96rem] leading-normal">
                         <input
@@ -463,13 +458,12 @@ export default function RecipeDisplay({
                               >
                                 <button
                                   type="button"
-                                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums transition-colors ${
-                                    done
+                                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums transition-colors ${done
                                       ? "border-status-ok-text bg-status-ok-bg text-status-ok-text"
                                       : running
                                         ? "border-complement bg-brand-primary text-complement"
                                         : "border-complement bg-complement-soft text-complement"
-                                  }`}
+                                    }`}
                                   onClick={() => toggleTimer(key, dur.seconds)}
                                 >
                                   {done ? (

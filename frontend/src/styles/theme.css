@@ -33,4 +33,52 @@
   --shadow-soft: 2px 2px 5px rgba(24, 34, 53, 0.04);
   --shadow-card: 5px 5px 14px rgba(24, 34, 53, 0.06);
   --shadow-popover: 0 12px 28px rgba(24, 34, 53, 0.14);
+
+  /* Semantic Auth & Form Aliases */
+  --color-content-primary: var(--color-ink);
+  --color-content-secondary: #33415c;
+  --color-content-muted: var(--color-ink-muted);
+  --color-content-inverse: var(--color-brand-surface);
+  --color-content-success: var(--color-status-ok-text);
+  --color-content-error: var(--color-status-danger-text);
+
+  --color-surface-page: var(--color-brand-bg);
+  --color-surface-card: var(--color-brand-surface);
+  --color-surface-subtle: var(--color-complement-soft);
+  --color-surface-input: var(--color-brand-bg);
+  --color-surface-disabled: #f3eedc;
+  --color-surface-danger-soft: var(--color-status-danger-bg);
+
+  --color-border-subtle: var(--color-brand-border);
+
+  --color-primary-200: var(--color-complement-border);
+  --color-primary-400: #2b4e8f;
+  --color-primary-500: var(--color-complement);
+  --color-primary-600: var(--color-complement-hover);
+
+  --color-secondary-500: var(--color-ink-muted);
+  --color-secondary-600: #33415c;
+
+  --color-danger-500: var(--color-status-danger-text);
+  --color-danger-600: #a61e1e;
+
+  /* Animations */
+  --animate-pop-out: pop-out 0.25s ease forwards;
+
+  @keyframes pop-out {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  --palette-cobalt-glow: rgba(30, 58, 110, 0.06);
+  --palette-gold-glow: rgba(255, 190, 70, 0.14);
 }

@@ -1,20 +1,26 @@
+import { env } from "./config/env.js";
+
+import dns from "dns";
+if (process.env.DNS_SERVERS) {
+  dns.setServers(process.env.DNS_SERVERS.split(",").map((s) => s.trim()));
+}
+
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet"
 import connectToDb from "./config/db.js";
-import { env } from "./config/env.js";
+
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { apiRateLimiter } from "./middleware/rateLimiter.js";
-import authRoutes from "../routes/authRoutes"
-import cookbookRoutes from "../routes/cookbookRoutes.js"
+import authRoutes from "./routes/authRoutes.js"
+import cookbookRoutes from "./routes/cookbookRoutes.js"
 import healthRoutes from "./routes/healthRoutes.js";
 import recipeRoutes from "./routes/recipeRoutes.js";
 import userRoutes from "./routes/userRoutes.js"
-import { connect } from "http2";
 
 const requireEnv = ["mongodbURI", "jwtAccessKey", "jwtRefreshKey", "otpSecret"];
-for (const key of requiredEnv) {
+for (const key of requireEnv) {
   if (!env[key]) {
     console.error(`Missing required env config: ${key}`);
     process.exit(1);
@@ -55,7 +61,7 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-Width"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   })
 );
 

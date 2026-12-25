@@ -5,7 +5,7 @@ import IngredientList from "../components/IngredientList.jsx";
 import PantrySection from "../components/PantrySection.jsx";
 import RecipeDisplay from "../components/RecipeDisplay.jsx";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
-import { fetchDishSuggestions, streamRecipe } from "../services/api.js";
+import { fetchDishSuggestions, streamRecipe } from "../services/apiService.js";
 import {
   DEFAULT_FILTERS,
   DEFAULT_PANTRY,

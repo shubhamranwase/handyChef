@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "handyChef — Smart Kitchen Assistant (React + Express + Hugging Face)",
+  "description": "handyChef - Smart Kitchen Assistant (React + Express + Gemini)",
   "scripts": {
     "install:all": "npm --prefix backend install && npm --prefix frontend install",
     "dev": "node scripts/dev.mjs",

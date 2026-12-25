@@ -1,6 +1,7 @@
+import { env } from "../config/env.js"
 import jwt from "jsonwebtoken";
 
-const isProd = () => process.env.NODE_ENV === "production";
+const isProd = () => env.nodeEnv === "production";
 
 /**
  * Short-lived stateless access token sent via `Authorization: Bearer <token>`.
@@ -9,7 +10,7 @@ const isProd = () => process.env.NODE_ENV === "production";
 export const signAccessToken = (userId) => {
     return jwt.sign(
         { userId, type: "access" },
-        jwtAccessKey,
+        env.jwtAccessKey,
         { expiresIn: "15m", algorithm: "HS256" }
     );
 };
@@ -21,7 +22,7 @@ export const signAccessToken = (userId) => {
 export const signRefreshToken = (userId, tokenVersion = 0) => {
     return jwt.sign(
         { userId, tokenVersion, type: "refresh" },
-        jwtRefreshKey,
+        env.jwtRefreshKey,
         { expiresIn: "7d", algorithm: "HS256" }
     );
 };

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import CookbookRecipe from "../models/CookbookRecipe";
+import CookbookRecipe from "../models/CookbookRecipe.js";
 
 function serializeRecipe(doc) {
     return {
@@ -36,7 +36,7 @@ export async function saveCookbookRecipe(req, res, next) {
 
         if (!markdown) {
             return res.status(400).json({
-                error: "Recipe markdown i srequired."
+                error: "Recipe markdown is required."
             });
         }
 
@@ -67,7 +67,7 @@ export async function saveCookbookRecipe(req, res, next) {
 
 export async function syncCookbook(req, res, next) {
     try {
-        const inscoming = Array.isArray(req.body?.recipes) ? req.body.recipes.slice(0, 50) : [];
+        const incoming = Array.isArray(req.body?.recipes) ? req.body.recipes.slice(0, 50) : [];
 
         for (const item of incoming) {
             const markdown = typeof item?.markdown === "string" ? item.markdown.trim() : "";
@@ -80,7 +80,7 @@ export async function syncCookbook(req, res, next) {
             if (exists) continue;
             await CookbookRecipe.create({
                 user: req.userId,
-                title: typeof item?.title === "string" ? item.title.trim().slice(0, 160) || "Saved Recipe" : "Saced Recipe",
+                title: typeof item?.title === "string" ? item.title.trim().slice(0, 160) || "Saved Recipe" : "Saved Recipe",
                 markdown,
                 ingredients: Array.isArray(item?.ingredients)
                     ? item.ingredients

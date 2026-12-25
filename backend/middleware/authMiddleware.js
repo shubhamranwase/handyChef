@@ -3,7 +3,7 @@
  * Returns 401 on missing/expired/invalid tokens so the frontend Axios interceptor can auto-refresh.
  * Attaches `req.userId` for downstream controllers.
  */
-
+import { env } from "../config/env.js"
 import jwt from "jsonwebtoken";
 
 export const authMiddleware = (req, res, next) => {
@@ -19,7 +19,7 @@ export const authMiddleware = (req, res, next) => {
     const token = authHeader.split(" ")[1];
 
     try {
-        const decoded = jwt.verify(token, jwtAccessKey, {
+        const decoded = jwt.verify(token, env.jwtAccessKey, {
             algorithms: ["HS256"],
         });
 

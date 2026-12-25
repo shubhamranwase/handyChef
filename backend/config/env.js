@@ -8,7 +8,7 @@ export const env = {
   port: Number(process.env.PORT) || 3001,
   nodeEnv: process.env.NODE_ENV || "development",
   geminiApiKey: process.env.GEMINI_API_KEY || "",
-  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash-lite",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   mongodbURI: process.env.MONGODB_URI,
   jwtAccessKey: process.env.JWT_SECRET_ACCESS_KEY,
   jwtRefreshKey: process.env.JWT_SECRET_REFRESH_KEY,

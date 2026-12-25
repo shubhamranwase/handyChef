@@ -10,8 +10,22 @@ services:
       - key: NODE_ENV
         value: production
       - key: GEMINI_MODEL
-        value: gemini-3.5-flash-lite
+        value: gemini-3.1-flash-lite
       - key: GEMINI_API_KEY
         sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET_ACCESS_KEY
+        generateValue: true
+      - key: JWT_SECRET_REFRESH_KEY
+        generateValue: true
+      - key: OTP_SECRET
+        generateValue: true
       - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASS
+        sync: false
+      - key: SENDER_EMAIL
         sync: false
