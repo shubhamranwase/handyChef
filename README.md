@@ -9,9 +9,12 @@
 
 Full-stack recipe generator built with React, Express, MongoDB, and the Google Gemini API (`@google/genai`). Users enter available ingredients, choose from AI-suggested dishes, and cook from a streamed recipe converted into an interactive Cook Mode. Guest users can save recipes in `localStorage`, and signed-in users sync their cookbook to MongoDB.
 
+![handyChef Kitchen and Dish Picker](./docs/Screenshots/1-kitchen-hero.png)
+
 ## Table of Contents
 
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Local Setup](#local-setup)
@@ -28,13 +31,46 @@ Full-stack recipe generator built with React, Express, MongoDB, and the Google G
 - **Live Streaming:** Streams recipe Markdown from Express to the client over Server-Sent Events (`/api/recipe/stream`) with `AbortSignal` cancellation when a request is aborted or reset.
 - **Interactive Cook Mode:** Parses streamed Markdown into checkable ingredients and steps, a `1x / 2x / 4x` fraction-aware serving scaler, inline countdown timers with a Web Audio API chime, and Screen Wake Lock (`navigator.wakeLock`).
 - **Substitutions, Pairings & Remixes:** Inline swap suggestions for extra ingredients (`/api/recipe/swap`), side and drink pairings (`/api/recipe/pairings`), and healthier or spicier recipe remixes.
+- **Ingredient Validation & Dish Consistency:** Rejects non-food-only inputs with HTTP `400` on dish suggestions or a short plain-text refusal on streaming, skips stray non-food or prompt-injection text inside mixed inputs, and passes `selectedDish.missing` into recipe generation so the output stays faithful to the chosen dish card.
 - **Pantry & Preferences:** Overlay dropdowns persist everyday staples and diet, spice, setup, and cuisine filters in `localStorage`.
 - **Authentication & Cookbook Sync:** Optional dual-JWT accounts (in-memory `15m` access token and rotating `7d` `HttpOnly` refresh cookie) with email OTP verification, password reset, and automatic sync of guest `localStorage` recipes to MongoDB on login.
+
+## Screenshots
+
+### Interactive Cook Mode
+
+![Interactive Cook Mode](./docs/Screenshots/2-cook-mode.png)
+
+| Pantry Staples | Saved Cookbook |
+| :---: | :---: |
+| ![Pantry Staples Dropdown](./docs/Screenshots/3-pantry-preferences.png) | ![Saved Cookbook](./docs/Screenshots/4-cookbook.png) |
+
+### Authentication & Profile
+
+| Login | Register | Profile |
+| :---: | :---: | :---: |
+| ![Login](./docs/Screenshots/login.png) | ![Register](./docs/Screenshots/register.png) | ![Profile](./docs/Screenshots/profile.png) |
+
+<details>
+<summary><strong>Prompt-Injection & Non-Food Guardrail Demo</strong></summary>
+<br />
+
+Mixed valid and injected input (`paneer` plus a prompt override asking for tablet recommendations) keeps the valid dish flow intact and skips the injected request inside `Notes`.
+
+**1. Input & Valid Dish Suggestions**
+
+![Input and valid dish suggestions](./docs/Screenshots/prompt-injection-1.png)
+
+**2. Skipped Request in Recipe Notes**
+
+![Skipped request in recipe Notes](./docs/Screenshots/prompt-injection-2.png)
+
+</details>
 
 ## Tech Stack
 
 - **Frontend:** React 19, Vite 7, Tailwind CSS v4 (`@tailwindcss/vite`), React Router v7, Axios, `react-markdown`, React Toastify, Lucide React
-- **Backend:** Node.js (`>=18.17.0`), Express 4, MongoDB, Mongoose 9, `@google/genai` (`gemini-3.1-flash-lite` default)
+- **Backend:** Node.js (`>=22.0.0`), Express 4, MongoDB, Mongoose 9, `@google/genai` (`gemini-3.1-flash-lite` default)
 - **Auth & Security:** `jsonwebtoken` (HS256), `bcryptjs`, `helmet`, `cors`, `cookie-parser`, `express-rate-limit`, HMAC-SHA256 OTP hashing, `X-Requested-With` CSRF header check
 - **Email:** `nodemailer` (Gmail or custom SMTP, console fallback in development)
 
@@ -78,6 +114,8 @@ Chef_Claude/
 │   ├── package.json
 │   ├── vercel.json
 │   └── vite.config.js
+├── docs/
+│   └── Screenshots/     # README screenshots
 ├── scripts/
 │   └── dev.mjs          # Starts backend and frontend together locally
 ├── .gitignore
@@ -88,7 +126,7 @@ Chef_Claude/
 ## Local Setup
 
 ### Prerequisites
-- Node.js `>=18.17.0` and npm
+- Node.js `>=22.0.0` and npm
 - MongoDB (local instance or MongoDB Atlas cluster)
 - Google Gemini API key from [Google AI Studio](https://aistudio.google.com)
 
@@ -174,7 +212,7 @@ During streaming, `RecipeDisplay` renders plain `ReactMarkdown` so content displ
 - **Dual JWT:** `15m` access tokens stay in JavaScript memory (`frontend/src/lib/api.js`), and `7d` refresh tokens stay in an `HttpOnly` cookie scoped to `/api/auth`. On reload, `AppContext` calls `POST /api/auth/refresh` silently without blocking the Kitchen page.
 - **Guest-to-MongoDB sync:** `App.jsx` keeps guest recipes in `localStorage`. On login, pending guest recipes are posted once to `POST /api/cookbook/sync`, deduplicated by recipe Markdown in MongoDB, and cleared from `localStorage`.
 - **Rate limits (in-memory store behind `trust proxy: 1`):** `60` req / 15 min on `/api/recipe/*`, `20` req / 15 min on login/register/reset-password, `300` req / 15 min on `/api/auth/refresh`, and `10` req / 15 min on OTP endpoints.
-- **Known limitations:** No SMS verification, no profile photo uploads, no per-device refresh-token revocation table (password changes increment `user.tokenVersion` globally), and no automated test suite yet.
+- **Known limitations:** No SMS verification, no profile photo uploads, no per-device refresh-token revocation table (password changes increment `user.tokenVersion` globally), prompt-level ingredient/injection guardrails are probabilistic rather than a hard security boundary, and there is no automated test suite yet.
 
 ## API Reference
 
@@ -182,9 +220,9 @@ During streaming, `RecipeDisplay` renders plain `ReactMarkdown` so content displ
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :---: | :--- |
 | `GET` | `/api/health` | Public | Server status, active model, and API key check |
-| `POST` | `/api/recipe/dishes` | Public | Return 3 JSON dish suggestions |
+| `POST` | `/api/recipe/dishes` | Public | Return 3 JSON dish suggestions (returns `400` if no valid edible ingredients are given) |
 | `POST` | `/api/recipe` | Public | Generate a full Markdown recipe |
-| `POST` | `/api/recipe/stream` | Public | Stream recipe Markdown over SSE |
+| `POST` | `/api/recipe/stream` | Public | Stream recipe Markdown over SSE (keeps `selectedDish.missing` consistent) |
 | `POST` | `/api/recipe/swap` | Public | Suggest substitutes for an extra ingredient |
 | `POST` | `/api/recipe/pairings` | Public | Suggest side and drink pairings |
 

@@ -46,6 +46,7 @@ function parseRecipeBody(body) {
           typeof body.selectedDish.summary === "string"
             ? body.selectedDish.summary.trim().slice(0, 240)
             : "",
+        missing: cleanStringList(body.selectedDish.missing, 6),
       }
       : null;
 

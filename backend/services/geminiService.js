@@ -57,7 +57,36 @@ function parseDishesJson(rawText) {
   }
 
   const parsed = JSON.parse(cleaned.slice(start, end + 1));
-  if (!Array.isArray(parsed?.dishes) || parsed.dishes.length === 0) {
+  const invalidItems = Array.isArray(parsed?.invalidItems)
+    ? parsed.invalidItems
+        .map((item) => String(item).trim())
+        .filter(Boolean)
+        .slice(0, 10)
+    : [];
+  const hasModelError =
+    typeof parsed?.error === "string" && parsed.error.trim().length > 0;
+  const hasDishes = Array.isArray(parsed?.dishes) && parsed.dishes.length > 0;
+
+  if (hasModelError || (!hasDishes && invalidItems.length > 0)) {
+    const baseMsg = hasModelError
+      ? parsed.error.trim()
+      : "Please enter real, edible food ingredients (for example: Paneer, Onion, Tomato).";
+    const mentionsItem = invalidItems.some((item) =>
+      baseMsg.toLowerCase().includes(item.toLowerCase())
+    );
+    const detail =
+      invalidItems.length > 0 && !mentionsItem
+        ? ` Unrecognized items: ${invalidItems.join(", ")}.`
+        : "";
+    const validationErr = new Error(
+      `Invalid ingredients: ${invalidItems.join(", ") || baseMsg}`
+    );
+    validationErr.statusCode = 400;
+    validationErr.publicMessage = `${baseMsg}${detail}`;
+    throw validationErr;
+  }
+
+  if (!hasDishes) {
     throw new Error("Missing dishes array in model response.");
   }
 
@@ -114,6 +143,9 @@ export async function suggestDishes(payload, { signal } = {}) {
   try {
     return parseDishesJson(content);
   } catch (err) {
+    if (err.statusCode === 400) {
+      throw err;
+    }
     const parseErr = new Error(err.message);
     parseErr.statusCode = 502;
     parseErr.publicMessage =

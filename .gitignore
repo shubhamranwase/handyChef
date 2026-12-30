@@ -18,8 +18,8 @@ dist-ssr/
 .env.*
 !.env.example
 
-# Local documentation / notes
-docs/
+# Local documentation
+docs/handyChef-Interview-Prep.docx
 
 # Editor directories and files
 .vscode/*

@@ -4,7 +4,6 @@ import {
   Bookmark,
   BookmarkCheck,
   Check,
-  Copy,
   FileText,
   ListChecks,
   Pause,
@@ -45,7 +44,6 @@ export default function RecipeDisplay({
     items: [],
     error: "",
   });
-  const [copiedMissing, setCopiedMissing] = React.useState(false);
 
   const wakeLock = useWakeLock();
 
@@ -178,25 +176,7 @@ export default function RecipeDisplay({
     }
   }
 
-  async function copyMissingItems() {
-    const missing = parsed.ingredients
-      .filter((item) => item.isExtra)
-      .map((item) => scaleIngredientText(item, scale));
-    if (missing.length === 0) return;
-
-    try {
-      await navigator.clipboard.writeText(missing.join("\n"));
-      setCopiedMissing(true);
-      setTimeout(() => setCopiedMissing(false), 1800);
-    } catch {
-      // Ignore clipboard unavailability
-    }
-  }
-
   const showCookMode = !isStreaming && parsed.isStructured && !plainView;
-  const extraCount = parsed.ingredients
-    ? parsed.ingredients.filter((i) => i.isExtra).length
-    : 0;
   const completedSteps = parsed.steps
     ? parsed.steps.filter((s) => checkedSteps[s.id]).length
     : 0;
@@ -204,7 +184,7 @@ export default function RecipeDisplay({
   return (
     <div className="mt-5 flex justify-center">
       <section
-        className="w-full rounded-card border border-brand-border border-t-[5px] border-t-complement bg-brand-surface p-6 shadow-card sm:p-8"
+        className="w-full rounded-card border border-brand-border bg-brand-surface p-6 shadow-card sm:p-8"
         ref={sectionRef}
         aria-live="polite"
       >
@@ -222,8 +202,8 @@ export default function RecipeDisplay({
               <button
                 type="button"
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSaved
-                    ? "border-complement bg-complement text-brand-surface"
-                    : "border-complement-border bg-brand-surface text-complement-text hover:border-complement hover:bg-complement-soft"
+                  ? "border-complement bg-complement text-brand-surface"
+                  : "border-complement-border bg-brand-surface text-complement-text hover:border-complement hover:bg-complement-soft"
                   }`}
                 onClick={() => onToggleSave(parsed.title || "Saved Recipe")}
               >
@@ -239,8 +219,8 @@ export default function RecipeDisplay({
                 <button
                   type="button"
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${wakeLock.active
-                      ? "border-complement bg-complement text-brand-surface"
-                      : "border-complement-border bg-brand-surface text-complement-text hover:border-complement hover:bg-complement-soft"
+                    ? "border-complement bg-complement text-brand-surface"
+                    : "border-complement-border bg-brand-surface text-complement-text hover:border-complement hover:bg-complement-soft"
                     }`}
                   onClick={wakeLock.toggle}
                   aria-pressed={wakeLock.active}
@@ -282,8 +262,8 @@ export default function RecipeDisplay({
                     key={factor}
                     type="button"
                     className={`cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors ${scale === factor
-                        ? "bg-complement text-brand-surface"
-                        : "bg-transparent text-complement-text hover:bg-brand-surface"
+                      ? "bg-complement text-brand-surface"
+                      : "bg-transparent text-complement-text hover:bg-brand-surface"
                       }`}
                     onClick={() => setScale(factor)}
                     aria-pressed={scale === factor}
@@ -324,24 +304,6 @@ export default function RecipeDisplay({
                 <h3 className="m-0 text-lg font-semibold text-complement">
                   Ingredients
                 </h3>
-                {extraCount > 0 && (
-                  <button
-                    type="button"
-                    className="inline-flex cursor-pointer items-center gap-1 bg-transparent px-1 py-0.5 text-xs text-ink-muted underline hover:text-complement"
-                    onClick={copyMissingItems}
-                  >
-                    {copiedMissing ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    <span>
-                      {copiedMissing
-                        ? "Copied!"
-                        : `Copy ${extraCount} extra ${extraCount === 1 ? "item" : "items"}`}
-                    </span>
-                  </button>
-                )}
               </div>
 
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -373,7 +335,7 @@ export default function RecipeDisplay({
 
                         {ing.isExtra && (
                           <div className="inline-flex items-center gap-1.5">
-                            <span className="rounded-full border border-brand-primary bg-brand-card px-2.5 py-0.5 text-[0.72rem] font-semibold text-complement">
+                            <span className="rounded-full bg-brand-card px-2.5 py-0.5 text-[0.72rem] font-semibold text-complement">
                               Extra
                             </span>
                             <button
@@ -459,10 +421,10 @@ export default function RecipeDisplay({
                                 <button
                                   type="button"
                                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums transition-colors ${done
-                                      ? "border-status-ok-text bg-status-ok-bg text-status-ok-text"
-                                      : running
-                                        ? "border-complement bg-brand-primary text-complement"
-                                        : "border-complement bg-complement-soft text-complement"
+                                    ? "border-status-ok-text bg-status-ok-bg text-status-ok-text"
+                                    : running
+                                      ? "border-complement bg-brand-primary text-complement"
+                                      : "border-complement bg-complement-soft text-complement"
                                     }`}
                                   onClick={() => toggleTimer(key, dur.seconds)}
                                 >

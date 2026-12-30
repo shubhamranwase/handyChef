@@ -10,7 +10,7 @@
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=18.17.0"
+    "node": ">=22.0.0"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
